@@ -7,7 +7,7 @@
 | Client | `demo.client@workhive.com` | `1234` |
 | Student | `demo.student@workhive.edu` | `1234` |
 
-The demo database includes 12 static projects, assigned-project updates, tasks, proposals, ratings, payments, and project messages for both demo accounts.
+The demo database includes 12 static projects, two team projects, a late completed project, assigned-project updates, tasks, proposals, ratings, payments, and project messages for both demo accounts. The demo student has pending bids on the open projects and can send messages from assigned project conversations.
 
 ### Re-seed demo data
 

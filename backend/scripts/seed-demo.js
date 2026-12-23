@@ -15,6 +15,8 @@ import Task from "../models/Task.js";
 import Message from "../models/Message.js";
 import Rating from "../models/Rating.js";
 import Payment from "../models/Payment.js";
+import Team from "../models/Team.js";
+import TeamMember from "../models/TeamMember.js";
 import ClientSubscription from "../models/ClientSubscription.js";
 import StudentSubscription from "../models/StudentSubscription.js";
 
@@ -22,9 +24,11 @@ dotenv.config();
 
 const DEMO_CLIENT_ID = "CLDEMO";
 const DEMO_STUDENT_ID = "SDEMO";
+const DEMO_TEAM_MEMBER_ID = "SDEMOTEAM";
 const DEMO_PASSWORD = "1234";
 const DEMO_CLIENT_EMAIL = "demo.client@workhive.com";
 const DEMO_STUDENT_EMAIL = "demo.student@workhive.edu";
+const DEMO_TEAM_MEMBER_EMAIL = "demo.team.member@workhive.edu";
 
 const now = new Date();
 const daysFromNow = (days) => new Date(now.getTime() + days * 86400000);
@@ -60,6 +64,7 @@ const projects = projectDefinitions.map(([title, description, budget, status], i
   const projectId = projectIds[index];
   const isAssigned = status !== "open";
   const isCompleted = status === "completed";
+  const isLateProject = index === 9;
 
   return {
     project_id: projectId,
@@ -67,12 +72,16 @@ const projects = projectDefinitions.map(([title, description, budget, status], i
     title,
     description,
     budget,
-    deadline: daysFromNow(30 + index),
+    deadline: isLateProject ? daysAgo(15) : daysFromNow(30 + index),
     status,
     assignee_id: isAssigned ? DEMO_STUDENT_ID : null,
     start_date: isAssigned ? daysAgo(20 - index) : null,
-    end_date: isCompleted ? daysAgo(index % 3) : null,
-    project_type: "individual",
+    end_date: isCompleted
+      ? isLateProject
+        ? daysAgo(5)
+        : daysAgo(index % 3)
+      : null,
+    project_type: index < 2 ? "team" : "individual",
     createdAt: daysAgo(45 - index),
     updatedAt: daysAgo(index % 5),
   };
@@ -108,6 +117,36 @@ const proposals = projectIds.map((projectId, index) => ({
   createdAt: daysAgo(40 - index),
   updatedAt: daysAgo(10 - index),
 }));
+
+const teams = [
+  {
+    team_id: "TADEMO01",
+    team_name: "Demo Design Squad",
+    no_of_members: 2,
+    leader_id: DEMO_STUDENT_ID,
+    proposal_id: "BDEMO01",
+  },
+  {
+    team_id: "TADEMO02",
+    team_name: "Demo Product Crew",
+    no_of_members: 2,
+    leader_id: DEMO_STUDENT_ID,
+    proposal_id: "BDEMO02",
+  },
+];
+
+const teamMembers = [
+  {
+    team_member_id: "TMDEMO01",
+    team_id: "TADEMO01",
+    student_id: DEMO_TEAM_MEMBER_ID,
+  },
+  {
+    team_member_id: "TMDEMO02",
+    team_id: "TADEMO02",
+    student_id: DEMO_TEAM_MEMBER_ID,
+  },
+];
 
 const taskDefinitions = [
   [7, "Requirements review", "pending"],
@@ -204,6 +243,7 @@ const cleanupDemoData = async () => {
   await Promise.all([
     Client.deleteMany({ client_id: DEMO_CLIENT_ID }),
     Student.deleteMany({ student_id: DEMO_STUDENT_ID }),
+    Student.deleteMany({ student_id: DEMO_TEAM_MEMBER_ID }),
     Company.deleteMany({ client_id: DEMO_CLIENT_ID }),
     Education.deleteMany({ student_id: DEMO_STUDENT_ID }),
     StudentSkill.deleteMany({ student_id: DEMO_STUDENT_ID }),
@@ -211,6 +251,8 @@ const cleanupDemoData = async () => {
     StudentSubscription.deleteMany({ studentId: DEMO_STUDENT_ID }),
     Skill.deleteMany({ skill_id: { $regex: /^KDEMO/ } }),
     Project.deleteMany(projectFilter),
+    Team.deleteMany({ proposal_id: { $regex: /^BDEMO/ } }),
+    TeamMember.deleteMany({ team_id: { $regex: /^TADEMO/ } }),
     ProjectSkill.deleteMany(projectFilter),
     Proposal.deleteMany(projectFilter),
     Task.deleteMany(projectFilter),
@@ -244,6 +286,16 @@ const seedDemoData = async () => {
       password: hashedPassword,
       phone_no: "9000000002",
       bio: "Full-stack developer focused on React, Node.js, UI/UX, and reliable delivery.",
+      account_status: "active",
+      hasPaidSubscription: true,
+    },
+    {
+      student_id: DEMO_TEAM_MEMBER_ID,
+      name: "Demo Team Member",
+      email: DEMO_TEAM_MEMBER_EMAIL,
+      password: hashedPassword,
+      phone_no: "9000000003",
+      bio: "Demo team member for team-project workflows.",
       account_status: "active",
       hasPaidSubscription: true,
     },
@@ -311,6 +363,8 @@ const seedDemoData = async () => {
     Project.insertMany(projects),
     ProjectSkill.insertMany(projectSkills),
     Proposal.insertMany(proposals),
+    Team.insertMany(teams),
+    TeamMember.insertMany(teamMembers),
     Task.insertMany(tasks),
     Message.insertMany(messages),
     Rating.insertMany(ratings),
