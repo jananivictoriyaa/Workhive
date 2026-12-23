@@ -1,5 +1,24 @@
 # Getting Started with Create React App
 
+## Demo Accounts
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Client | `demo.client@workhive.com` | `1234` |
+| Student | `demo.student@workhive.edu` | `1234` |
+
+The demo database includes 12 static projects, assigned-project updates, tasks, proposals, ratings, payments, and project messages for both demo accounts.
+
+### Re-seed demo data
+
+Set `MONGO_URI` in `backend/.env`, then run:
+
+```powershell
+npm --prefix backend run seed:demo
+```
+
+The seeder removes and recreates only records with the demo IDs, so it does not affect normal user data.
+
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
 ## Available Scripts
