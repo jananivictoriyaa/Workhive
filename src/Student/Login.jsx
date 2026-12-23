@@ -1,3 +1,4 @@
+import { apiUrl } from "../config/api.js";
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { Lock, User } from "lucide-react";
@@ -36,12 +37,16 @@ export default function Login() {
 
     try {
       const res = await axios.post(
-        "http://localhost:5000/api/auth/login",
+        apiUrl("/api/auth/login"),
         { email, password, role },
         { withCredentials: true }
       );
 
       toast.success(res.data.message);
+
+      // ---------- Store User ID in Session Storage ----------
+      sessionStorage.setItem("user_id", res.data.userId);
+      sessionStorage.setItem("role", res.data.role);
 
       // ---------- Navigate Based on Role ----------
       setTimeout(() => {

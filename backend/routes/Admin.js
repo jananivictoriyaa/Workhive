@@ -2,6 +2,8 @@ import express from "express";
 import Student from "../models/Student.js";
 import Project from "../models/Project.js";
 import Client from "../models/Client.js";
+import StudentSubscription from "../models/StudentSubscription.js";
+import ClientSubscription from "../models/ClientSubscription.js";
 
 const router = express.Router();
 
@@ -12,7 +14,7 @@ const router = express.Router();
  */
 router.get("/students", async (req, res) => {
   try {
-    // Use aggregation to join students with their education details
+    // Use aggregation to join students with their education and subscription details
     const students = await Student.aggregate([
       {
         $lookup: {
@@ -29,6 +31,35 @@ router.get("/students", async (req, res) => {
         },
       },
       {
+        $lookup: {
+          from: "studentsubscriptions", // Join with subscription details
+          localField: "student_id",
+          foreignField: "studentId",
+          as: "subscription_details",
+        },
+      },
+      {
+        $addFields: {
+          active_subscription: {
+            $arrayElemAt: [
+              {
+                $filter: {
+                  input: "$subscription_details",
+                  as: "sub",
+                  cond: {
+                    $and: [
+                      { $eq: ["$$sub.isActive", true] },
+                      { $gt: ["$$sub.expiryDate", new Date()] },
+                    ],
+                  },
+                },
+              },
+              0,
+            ],
+          },
+        },
+      },
+      {
         // Shape the final output
         $project: {
           _id: 0,
@@ -39,6 +70,7 @@ router.get("/students", async (req, res) => {
           college_name: { $ifNull: ["$latest_education.college_name", "N/A"] },
           degree: { $ifNull: ["$latest_education.degree", "N/A"] },
           graduation_year: { $ifNull: ["$latest_education.end_year", "N/A"] },
+          subscription_plan: { $ifNull: ["$active_subscription.subscriptionPlan", "None"] },
         },
       },
       { $sort: { name: 1 } }, // Sort students alphabetically by name
@@ -249,6 +281,94 @@ router.put("/clients/status/:client_id", async (req, res) => {
   } catch (err) {
     console.error("Admin update client status error:", err);
     res.status(500).json({ message: "Failed to update client status" });
+  }
+});
+
+/**
+ * @route   GET /api/admin/subscriptions
+ * @desc    Get all subscriptions with student details
+ * @access  Private (Admin)
+ */
+router.get("/subscriptions", async (req, res) => {
+  try {
+    const subscriptions = await StudentSubscription.aggregate([
+      {
+        $lookup: {
+          from: "students",
+          localField: "studentId",
+          foreignField: "student_id",
+          as: "student_details",
+        },
+      },
+      {
+        $unwind: { path: "$student_details", preserveNullAndEmptyArrays: true },
+      },
+      {
+        $project: {
+          _id: 0,
+          subscription_id: 1,
+          student_id: "$studentId",
+          student_name: "$student_details.name",
+          student_email: "$student_details.email",
+          subscription_plan: "$subscriptionPlan",
+          price: 1,
+          startDate: 1,
+          expiryDate: 1,
+          isActive: 1,
+          createdAt: 1,
+        },
+      },
+      { $sort: { createdAt: -1 } },
+    ]);
+
+    res.json(subscriptions);
+  } catch (err) {
+    console.error("Admin fetch subscriptions error:", err);
+    res.status(500).json({ message: "Failed to fetch subscriptions" });
+  }
+});
+
+/**
+ * @route   GET /api/admin/client-subscriptions
+ * @desc    Get all client subscriptions with client details
+ * @access  Private (Admin)
+ */
+router.get("/client-subscriptions", async (req, res) => {
+  try {
+    const subscriptions = await ClientSubscription.aggregate([
+      {
+        $lookup: {
+          from: "clients",
+          localField: "clientId",
+          foreignField: "client_id",
+          as: "client_details",
+        },
+      },
+      {
+        $unwind: { path: "$client_details", preserveNullAndEmptyArrays: true },
+      },
+      {
+        $project: {
+          _id: 0,
+          subscription_id: 1,
+          client_id: "$clientId",
+          client_name: "$client_details.name",
+          client_email: "$client_details.email",
+          subscription_plan: "$subscriptionPlan",
+          price: 1,
+          startDate: 1,
+          expiryDate: 1,
+          isActive: 1,
+          createdAt: 1,
+        },
+      },
+      { $sort: { createdAt: -1 } },
+    ]);
+
+    res.json(subscriptions);
+  } catch (err) {
+    console.error("Admin fetch client subscriptions error:", err);
+    res.status(500).json({ message: "Failed to fetch client subscriptions" });
   }
 });
 

@@ -1,3 +1,4 @@
+import { apiUrl } from "../config/api.js";
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { motion } from "framer-motion";
@@ -14,7 +15,7 @@ export default function ManageProjects() {
 
   const fetchProjects = async () => {
     try {
-      const res = await axios.get("http://localhost:5000/api/admin/projects");
+      const res = await axios.get(apiUrl("/api/admin/projects"));
       setProjects(res.data);
     } catch (err) {
       console.error(err);

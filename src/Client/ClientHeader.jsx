@@ -1,5 +1,7 @@
 import React from "react";
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
+import { MessageCircle } from "lucide-react";
 
 export default function ClientHeader() {
   return (
@@ -16,11 +18,14 @@ export default function ClientHeader() {
             WorkHive
           </h1>
 
-          <nav className="space-x-8 text-gray-700 font-medium hidden md:block">
-            <span className="hover:text-blue-600 cursor-pointer">Dashboard</span>
-            <span className="hover:text-blue-600 cursor-pointer">Projects</span>
-            <span className="hover:text-blue-600 cursor-pointer">Messages</span>
-            <span className="hover:text-blue-600 cursor-pointer">Profile</span>
+          <nav className="space-x-8 text-gray-700 font-medium hidden md:flex items-center">
+            <Link to="/ClientHome" className="hover:text-blue-600 transition-colors duration-300">Dashboard</Link>
+            <Link to="/ClientMyProjects" className="hover:text-blue-600 transition-colors duration-300">Projects</Link>
+            <Link to="/ClientInbox" className="flex items-center gap-2 hover:text-blue-600 transition-colors duration-300 bg-blue-100 px-3 py-2 rounded-lg">
+              <MessageCircle className="w-5 h-5" />
+              Messages
+            </Link>
+            {/* <Link to="/StudentProfile" className="hover:text-blue-600 transition-colors duration-300">Profile</Link> */}
           </nav>
         </div>
       </motion.header>

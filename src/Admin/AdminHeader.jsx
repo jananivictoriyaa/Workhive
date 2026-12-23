@@ -1,6 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
-// import { Search, Filter } from "lucide-react"; // remove if not used
+import { Link } from "react-router-dom";
 
 export default function AdminHeader() {
   return (
@@ -15,10 +15,12 @@ export default function AdminHeader() {
         <div className="max-w-7xl mx-auto flex justify-between items-center py-4 px-6">
           <h1 className="text-3xl font-bold text-blue-700 tracking-tight">WorkHive</h1>
           <nav className="space-x-8 text-gray-700 font-medium hidden md:flex">
-            <a href="#" className="hover:text-blue-600 transition-colors duration-300">Home</a>
-            <a href="#" className="hover:text-blue-600 transition-colors duration-300">Projects</a>
-            <a href="#" className="hover:text-blue-600 transition-colors duration-300">My Gigs</a>
-            <a href="#" className="hover:text-blue-600 transition-colors duration-300">Profile</a>
+            <Link to="/AdminDashboard" className="hover:text-blue-600 transition-colors duration-300">Dashboard</Link>
+            <Link to="/AdminSubscriptionPlans" className="hover:text-blue-600 transition-colors duration-300">Subscriptions</Link>
+            <Link to="/ManageProjects" className="hover:text-blue-600 transition-colors duration-300">Projects</Link>
+            <Link to="/ManageStudents" className="hover:text-blue-600 transition-colors duration-300">Students</Link>
+            <Link to="/ManageClients" className="hover:text-blue-600 transition-colors duration-300">Clients</Link>
+            <Link to="/ManagePayments" className="hover:text-blue-600 transition-colors duration-300">Payments</Link>
           </nav>
         </div>
       </motion.header>

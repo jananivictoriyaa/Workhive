@@ -1,3 +1,4 @@
+import { apiUrl } from "../config/api.js";
 import React, { useState, useEffect } from "react";
 import { User, Mail, Phone, Lock, GraduationCap, Building } from "lucide-react";
 import { motion } from "framer-motion";
@@ -80,7 +81,7 @@ export default function StudentSignup() {
     if (Object.values(tempErrors).every(x => x === "")) {
       try {
         // Always send a valid college_name to backend
-        const res = await axios.post("http://localhost:5000/api/student/register", {
+        const res = await axios.post(apiUrl("/api/student/register"), {
           name: form.name,
           email: form.email,
           password: form.password,

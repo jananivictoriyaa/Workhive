@@ -1,3 +1,4 @@
+import { apiUrl } from "../config/api.js";
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { User, Mail, Lock, Phone, Building } from "lucide-react";
@@ -61,7 +62,7 @@ export default function ClientSignup() {
         payload.company_size = form.company_size;
       }
 
-      const res = await axios.post("http://localhost:5000/api/client/register", payload);
+      const res = await axios.post(apiUrl("/api/client/register"), payload);
 
       toast.success(`Signup Successful! Client ID: ${res.data.client_id}`);
       setTimeout(() => navigate("/Login"), 1000);

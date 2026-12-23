@@ -1,3 +1,4 @@
+import { apiUrl } from "../config/api.js";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { motion } from "framer-motion";
@@ -15,7 +16,7 @@ export default function ManageStudents() {
   const fetchStudents = async () => {
     try {
       const res = await axios.get(
-        "http://localhost:5000/api/admin/students"
+        apiUrl("/api/admin/students")
       );
       setStudents(res.data);
     } catch (err) {
@@ -28,7 +29,7 @@ export default function ManageStudents() {
   const updateStatus = async (student_id, newStatus) => {
     try {
       await axios.put(
-        `http://localhost:5000/api/admin/students/status/${student_id}`,
+        apiUrl(`/api/admin/students/status/${student_id}`),
         { account_status: newStatus }
       );
 
@@ -107,15 +108,33 @@ export default function ManageStudents() {
                   </td>
 
                   <td className="p-4 font-semibold">
-                    {student.account_status === "blocked" ? (
-                      <span className="px-3 py-1 rounded-full text-xs font-bold uppercase bg-red-100 text-red-700">
-                        Blocked
-                      </span>
-                    ) : (
-                      <span className="px-3 py-1 rounded-full text-xs font-bold uppercase bg-green-100 text-green-700">
-                        Active
-                      </span>
-                    )}
+                    <div className="flex gap-2 flex-wrap">
+                      {student.account_status === "blocked" ? (
+                        <span className="px-3 py-1 rounded-full text-xs font-bold uppercase bg-red-100 text-red-700">
+                          Blocked
+                        </span>
+                      ) : (
+                        <span className="px-3 py-1 rounded-full text-xs font-bold uppercase bg-green-100 text-green-700">
+                          Active
+                        </span>
+                      )}
+                      
+                      {student.subscription_plan && student.subscription_plan !== "None" ? (
+                        <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase ${
+                          student.subscription_plan === "Basic"
+                            ? "bg-blue-100 text-blue-700"
+                            : student.subscription_plan === "Pro"
+                            ? "bg-purple-100 text-purple-700"
+                            : "bg-yellow-100 text-yellow-700"
+                        }`}>
+                          {student.subscription_plan}
+                        </span>
+                      ) : (
+                        <span className="px-3 py-1 rounded-full text-xs font-bold uppercase bg-gray-100 text-gray-700">
+                          Free
+                        </span>
+                      )}
+                    </div>
                   </td>
 
                   <td className="p-4">

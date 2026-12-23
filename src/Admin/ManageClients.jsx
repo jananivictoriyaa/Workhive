@@ -1,3 +1,4 @@
+import { apiUrl } from "../config/api.js";
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { motion } from "framer-motion";
@@ -14,7 +15,7 @@ export default function ManageClients() {
 
   const fetchClients = async () => {
     try {
-      const res = await axios.get("http://localhost:5000/api/admin/clients");
+      const res = await axios.get(apiUrl("/api/admin/clients"));
       setClients(res.data);
     } catch (err) {
       console.error(err);
@@ -27,7 +28,7 @@ export default function ManageClients() {
   const updateStatus = async (client_id, newStatus) => {
     try {
       await axios.put(
-        `http://localhost:5000/api/admin/clients/status/${client_id}`,
+        apiUrl(`/api/admin/clients/status/${client_id}`),
         { account_status: newStatus }
       );
 

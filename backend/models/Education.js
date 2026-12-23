@@ -24,6 +24,7 @@ const educationSchema = new mongoose.Schema(
     start_year: { type: Number, required: true },
     end_year: { type: Number, required: true },
     graduated: { type: Boolean, default: false },
+    is_selected: { type: Boolean, default: false }, // Track if student wants to show this on profile
   },
   { timestamps: true }
 );

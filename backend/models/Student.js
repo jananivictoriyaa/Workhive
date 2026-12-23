@@ -25,7 +25,7 @@ const studentSchema = new mongoose.Schema(
     profile_image_url: { type: String, trim: true },
     bio: { type: String, trim: true },
     account_status: { type: String, enum: ["active", "blocked"], default: "active" },
-    subscription_plan: { type: String, enum: ["free", "paid", "unpaid"], default: "free" },
+    hasPaidSubscription: { type: Boolean, default: false }, // true = paid subscription in StudentSubscription, false = free tier
   },
   { timestamps: true }
 );

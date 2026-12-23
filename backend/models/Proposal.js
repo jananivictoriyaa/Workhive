@@ -1,23 +1,11 @@
 import mongoose from "mongoose";
 
-/* -------- Generate sequential Proposal ID -------- */
-const generateProposalId = async () => {
-  const lastProposal = await mongoose
-    .model("Proposal")
-    .findOne()
-    .sort({ createdAt: -1 });
-
-  if (!lastProposal) return "B101";
-
-  const lastNumber = parseInt(lastProposal.proposal_id.substring(1), 10);
-  return `B${lastNumber + 1}`;
-};
-
 const proposalSchema = new mongoose.Schema(
   {
     proposal_id: {
       type: String,
       unique: true,
+      required: true,
     },
 
     project_id: {
@@ -33,7 +21,7 @@ const proposalSchema = new mongoose.Schema(
     cover_letter: {
       type: String,
       required: true,
-      maxlength: 75,
+      maxlength: 500,  // Allow more characters for 75 words
     },
 
     bid_amount: {
@@ -50,17 +38,5 @@ const proposalSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
-
-/* -------- Pre-save hook: Proposal ID -------- */
-proposalSchema.pre("save", async function () {
-  try {
-    if (!this.proposal_id) {
-      this.proposal_id = await generateProposalId();
-    }
-  } catch (err) {
-    console.error("Proposal pre-save hook error:", err);
-    throw err;
-  }
-});
 
 export default mongoose.model("Proposal", proposalSchema);

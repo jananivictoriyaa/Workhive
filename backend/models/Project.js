@@ -1,28 +1,15 @@
 import mongoose from "mongoose";
 
-/* -------- Generate sequential Project ID -------- */
-const generateProjectId = async () => {
-  const lastProject = await mongoose
-    .model("Project")
-    .findOne()
-    .sort({ createdAt: -1 });
-
-  if (!lastProject) return "P101";
-
-  const lastNumber = parseInt(lastProject.project_id.substring(1), 10);
-  return `P${lastNumber + 1}`;
-};
-
-
 const projectSchema = new mongoose.Schema(
   {
     project_id: {
       type: String,
       unique: true,
+      required: true,
     },
 
     requester_id: {
-      type: String, // client_id (C101)
+      type: String,
       required: true,
     },
 
@@ -35,8 +22,7 @@ const projectSchema = new mongoose.Schema(
     description: {
       type: String,
       required: true,
-      minlength: 25,
-      maxlength: 120,
+      maxlength: 2000,
     },
 
     budget: {
@@ -51,12 +37,12 @@ const projectSchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: ["open", "assigned", "in_progress", "completed" ,"cancelled"],
+      enum: ["open", "assigned", "in_progress", "completed", "cancelled"],
       default: "open",
     },
 
     assignee_id: {
-      type: String, // student_id (S101)
+      type: String,
       default: null,
     },
 
@@ -69,20 +55,14 @@ const projectSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+
+    project_type: {
+      type: String,
+      enum: ["individual", "team"],
+      default: "individual",
+    },
   },
   { timestamps: true }
 );
-
-/* -------- Pre-save hook: Project ID -------- */
-projectSchema.pre("save", async function () {
-  try {
-    if (!this.project_id) {
-      this.project_id = await generateProjectId();
-    }
-  } catch (err) {
-    console.error("Project pre-save hook error:", err);
-    throw err;
-  }
-});
 
 export default mongoose.model("Project", projectSchema);

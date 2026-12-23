@@ -56,18 +56,21 @@ router.post("/register", async (req, res) => {
       });
     }
 
-    // 3️⃣ Create client
+    // 3️⃣ Hash password
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    // 4️⃣ Create client
     const client = new Client({
       name,
       email,
-      password,
+      password: hashedPassword,
       phone_no: phone,
       client_type,
     });
 
     await client.save();
 
-    // 4️⃣ Create company if needed
+    // 5️⃣ Create company if needed
     let company = null;
     if (client_type !== "individual") {
       company = new Company({
@@ -95,18 +98,74 @@ router.post("/register", async (req, res) => {
 });
 
 /* ---------------- GET LOGGED-IN CLIENT ---------------- */
-router.get("/me", (req, res) => {
+router.get("/me", async (req, res) => {
   if (req.session.client) {
+    const client = await Client.findOne({ client_id: req.session.client.client_id }).select("name email client_type account_status").lean();
+    
     return res.json({
       role: "client",
       client_id: req.session.client.client_id,
       name: req.session.client.name,
       email: req.session.client.email,
-      client_type: req.session.client.client_type
+      client_type: req.session.client.client_type,
+      account_status: client?.account_status || "active"
     });
   }
 
   return res.status(401).json({ message: "Not authenticated" });
+});
+
+/* ---------------- CLIENT LOGIN ---------------- */
+router.post("/login", async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({ message: "Email and password are required" });
+    }
+
+    // Find client by email
+    const client = await Client.findOne({ email });
+    if (!client) {
+      return res.status(401).json({ message: "Invalid email or password" });
+    }
+
+    // Compare passwords
+    const isPasswordValid = await bcrypt.compare(password, client.password);
+    if (!isPasswordValid) {
+      return res.status(401).json({ message: "Invalid email or password" });
+    }
+
+    // Store in session
+    req.session.client = {
+      client_id: client.client_id,
+      name: client.name,
+      email: client.email,
+      client_type: client.client_type,
+    };
+
+    res.json({
+      message: "Login successful",
+      client_id: client.client_id,
+      name: client.name,
+      email: client.email,
+      client_type: client.client_type,
+    });
+  } catch (err) {
+    console.error("Client Login Error:", err);
+    return res.status(500).json({ message: err.message });
+  }
+});
+
+/* ---------------- CLIENT LOGOUT ---------------- */
+router.post("/logout", async (req, res) => {
+  try {
+    req.session.client = null;
+    res.json({ message: "Logout successful" });
+  } catch (err) {
+    console.error("Client Logout Error:", err);
+    return res.status(500).json({ message: err.message });
+  }
 });
 
 export default router;

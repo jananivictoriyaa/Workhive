@@ -1,3 +1,4 @@
+import { apiUrl } from "../config/api.js";
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { motion } from "framer-motion";
@@ -12,7 +13,7 @@ export default function AdminSkills() {
   /* ---------------- FETCH SKILLS ---------------- */
   const fetchSkills = async () => {
     try {
-      const res = await axios.get("http://localhost:5000/api/skills");
+      const res = await axios.get(apiUrl("/api/skills"));
       setSkills(res.data.skills);
     } catch (err) {
       toast.error("Failed to fetch skills");
@@ -33,7 +34,7 @@ export default function AdminSkills() {
 
     try {
       setLoading(true);
-      await axios.post("http://localhost:5000/api/skills", {
+      await axios.post(apiUrl("/api/skills"), {
         skill_name: skillName.trim(),
       });
 
@@ -52,7 +53,7 @@ export default function AdminSkills() {
     if (!window.confirm("Delete this skill?")) return;
 
     try {
-      await axios.delete(`http://localhost:5000/api/skills/${id}`);
+      await axios.delete(apiUrl(`/api/skills/${id}`));
       toast.success("Skill deleted");
       fetchSkills();
     } catch (err) {

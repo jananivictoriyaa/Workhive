@@ -1,3 +1,4 @@
+import { apiUrl } from "../config/api.js";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -21,7 +22,7 @@ export default function ClientTaskReview() {
   const fetchProjectsList = async () => {
     try {
       const res = await axios.get(
-        "http://localhost:5000/api/project/client/projects-with-bids",
+        apiUrl("/api/project/client/projects-with-bids"),
         { withCredentials: true }
       );
 

@@ -1,6 +1,7 @@
 import React from "react";
 import { motion } from "framer-motion";
-// import { Search, Filter } from "lucide-react"; // remove if not used
+import { Link } from "react-router-dom";
+import { MessageCircle } from "lucide-react";
 
 export default function StudentHeader() {
   return (
@@ -14,11 +15,13 @@ export default function StudentHeader() {
       >
         <div className="max-w-7xl mx-auto flex justify-between items-center py-4 px-6">
           <h1 className="text-3xl font-bold text-blue-700 tracking-tight">WorkHive</h1>
-          <nav className="space-x-8 text-gray-700 font-medium hidden md:flex">
-            <a href="#" className="hover:text-blue-600 transition-colors duration-300">Home</a>
-            <a href="#" className="hover:text-blue-600 transition-colors duration-300">Projects</a>
-            <a href="#" className="hover:text-blue-600 transition-colors duration-300">My Gigs</a>
-            <a href="#" className="hover:text-blue-600 transition-colors duration-300">Profile</a>
+          <nav className="space-x-8 text-gray-700 font-medium hidden md:flex items-center">
+            <Link to="/StudentHome" className="hover:text-blue-600 transition-colors duration-300">Home</Link>
+            <Link to="/StudentMyProjects" className="hover:text-blue-600 transition-colors duration-300">My Gigs</Link>
+            <Link to="/StudentInbox" className="flex items-center gap-2 hover:text-blue-600 transition-colors duration-300 bg-blue-100 px-3 py-2 rounded-lg">
+              <MessageCircle className="w-5 h-5" />
+              Messages
+            </Link>
           </nav>
         </div>
       </motion.header>

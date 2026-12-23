@@ -1,3 +1,4 @@
+import { apiUrl } from "../config/api.js";
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -34,7 +35,7 @@ export default function ClientProjectProgress() {
     try {
       // Fetch all client projects
       const projectRes = await axios.get(
-        "http://localhost:5000/api/project/client/projects-with-bids",
+        apiUrl("/api/project/client/projects-with-bids"),
         { withCredentials: true }
       );
 
@@ -47,7 +48,7 @@ export default function ClientProjectProgress() {
 
         // Fetch tasks for project
         const tasksRes = await axios.get(
-          `http://localhost:5000/api/task/${projectId}`,
+          apiUrl(`/api/task/${projectId}`),
           { withCredentials: true }
         );
         setTasks(tasksRes.data);
