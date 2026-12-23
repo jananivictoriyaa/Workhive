@@ -9,6 +9,8 @@
 
 The demo database includes 12 static projects, two team projects, a late completed project, assigned-project updates, tasks, proposals, ratings, payments, and project messages for both demo accounts. The demo student has pending bids on the open projects and can send messages from assigned project conversations.
 
+The demo client account has an active Premium subscription and can create and post new individual or team projects from the client project page.
+
 ### Re-seed demo data
 
 Set `MONGO_URI` in `backend/.env`, then run:
